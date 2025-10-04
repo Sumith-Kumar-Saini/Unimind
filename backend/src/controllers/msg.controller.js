@@ -1,12 +1,14 @@
 const path = require("path");
-const aiResponse = require("../service/ai.service");
+const aiResponse = require("../services/ai.service");
 
-async function handleUpload(req, res) {
+async function handleUpload(req, res /* next */) {
   try {
     if (!req.file) {
+      // -- use next function for error handling
       return res.status(400).json({ error: "File is required" });
     }
 
+    // -- cover this file logic to utils functions - and return AI Response
     const filePath = req.file.path;
     const files = req.file;
     const ext = path.extname(req.file.originalname).toLowerCase();
@@ -29,12 +31,14 @@ async function handleUpload(req, res) {
       files,
       prompt,
     });
+    // == end
 
     res.status(200).json({
       message: "file data",
       aiRes,
     });
   } catch (err) {
+    // -- use next function for error handling
     console.error("handleUpload error:", err);
     res.status(500).json({ error: err.message });
   }

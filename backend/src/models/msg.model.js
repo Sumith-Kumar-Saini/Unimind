@@ -17,6 +17,7 @@ const msgSchema = mongoose.Schema(
     },
     content: {
       type: String, // usually text
+      required: true,
     },
     fileUrl: String, // for files
     audioUrl: String, // for audio
@@ -29,6 +30,6 @@ const msgSchema = mongoose.Schema(
   { timestamps: true }
 );
 
-const msgModel = mongoose.model("msg", msgSchema);
+const msgModel = mongoose.models.msg || mongoose.model("msg", msgSchema);
 
 module.exports = msgModel;

@@ -1,7 +1,8 @@
 const { google } = require("googleapis");
+const { ENV } = require("../configs/env");
 
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const GOOGLE_CLIENT_ID = ENV.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = ENV.GOOGLE_CLIENT_SECRET;
 
 /* this is use for ganrate redirect link*/
 const scopes = [

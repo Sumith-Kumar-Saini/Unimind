@@ -1,10 +1,13 @@
 const { GoogleGenAI } = require("@google/genai");
 const path = require("path");
 const fs = require("fs");
-const { readDocs, readExcel } = require("../../utils/fileRead");
+const { readDocs, readExcel } = require("../utils/fileRead");
 
+// -- move this small configure logic to configs folder for google gen ai configuration
 const ai = new GoogleGenAI({});
+// == end
 
+// -- convert this static function into dynamic function by adding more parameters
 async function chatTextResponse(promt) {
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
@@ -12,11 +15,14 @@ async function chatTextResponse(promt) {
   });
   return response.text;
 }
+// == end
 
 async function chatTitleGenerator(firstMsg) {
   try {
+    // -- create a service as business logic for ai response
     const result = await ai.models.generateContent({
       model: "gemini-1.5-flash",
+      // -- create a utility function this this request response history in correct format
       contents: [
         {
           role: "user",
@@ -36,11 +42,14 @@ Now generate a title for:
           ],
         },
       ],
+      // == end
     });
+    // == end
 
+    // -- create a wrapper function to cover this nested property
     let rawTitle = result.candidates?.[0]?.content?.parts?.[0]?.text || "";
     rawTitle = rawTitle.trim();
-
+    
     // Fallback enforcement
     if (
       !rawTitle ||
@@ -49,18 +58,22 @@ Now generate a title for:
     ) {
       return "New Chat";
     }
+    // == end
 
     return rawTitle;
   } catch (err) {
+    // for local testing purpose, we can use console but never leave this in git
     console.error("Gemini API error:", err);
     return "New Chat";
   }
 }
 
+// -- keep this logic away from services as utility functions
 async function docsReading({ file, files, prompt }) {
   const ext = path.extname(files.originalname).toLowerCase();
   let doc;
 
+  // -- create a unit function for this switch cases
   switch (ext) {
     case ".docx":
     case ".doc":
@@ -98,7 +111,9 @@ async function docsReading({ file, files, prompt }) {
     default:
       throw new Error(`Unsupported file type: ${ext}`);
   }
-
+  // == end
+  
+  // -- create a utility function for this message history + create once - use as many as you want
   const contents = [
     { text: prompt },
     {
@@ -108,14 +123,18 @@ async function docsReading({ file, files, prompt }) {
       },
     },
   ];
+  // == end
 
+  // -- create a service as business logic for ai response
   const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
     contents,
   });
+  // == end
 
   console.log(response.text);
   return response.text;
 }
+// == end
 
 module.exports = { chatTextResponse, chatTitleGenerator, docsReading };
